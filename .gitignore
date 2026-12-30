@@ -1,15 +1,23 @@
-# Altium local history and previews
+# Altium local history and backups
 History/
+*.~(*).*.[Zz][Ii][Pp]
+
+# Altium document previews
 __Previews/
 *.[Ss][Cc][Hh][Dd][Oo][Cc][Pp][Rr][Ee][Vv][Ii][Ee][Ww]
 *.[Pp][Cc][Bb][Dd][Oo][Cc][Pp][Rr][Ee][Vv][Ii][Ee][Ww]
 
-# Generated Altium outputs and logs
-Project\ Logs*/
-Project\ Outputs*/
-debug.log
-Status\ Report.txt
-*.[Pp][Cc][Bb][Dd][Oo][Cc].htm
+# Automatically generated project structure
+*.Prj[Pp][Cc][Bb]Structure
 
-# Local lock files
+# Generated outputs and logs
+Project Logs*/
+Project Outputs*/
+debug.log
+Status Report.[Tt][Xx][Tt]
+*.[Pp][Cc][Bb][Dd][Oo][Cc].[Hh][Tt][Mm]
+
+# Local lock and temporary files
 .~lock.*
+~$*
+*.lck
