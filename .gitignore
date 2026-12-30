@@ -1,0 +1,15 @@
+# Altium local history and previews
+History/
+__Previews/
+*.[Ss][Cc][Hh][Dd][Oo][Cc][Pp][Rr][Ee][Vv][Ii][Ee][Ww]
+*.[Pp][Cc][Bb][Dd][Oo][Cc][Pp][Rr][Ee][Vv][Ii][Ee][Ww]
+
+# Generated Altium outputs and logs
+Project\ Logs*/
+Project\ Outputs*/
+debug.log
+Status\ Report.txt
+*.[Pp][Cc][Bb][Dd][Oo][Cc].htm
+
+# Local lock files
+.~lock.*
