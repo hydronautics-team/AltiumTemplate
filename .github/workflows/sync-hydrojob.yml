@@ -1,0 +1,61 @@
+name: Sync HydroJob
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * *"  # 06:17 MSK
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-hydrojob
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    # The workflow is copied into new board repos. Only the template may sync.
+    if: github.repository == 'hydronautics-team/AltiumTemplate' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Fetch HydroJob from a specific Hydrolib commit
+        id: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo=hydronautics-team/Hydrolib
+          file=Templates/HydroJob.OutJob
+          sha=$(curl -fsSL --retry 3 "https://api.github.com/repos/$repo/commits/master" | jq -er '.sha')
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          tmp=$(mktemp)
+          trap 'rm -f "$tmp"' EXIT
+          curl -fsSL --retry 3 "https://raw.githubusercontent.com/$repo/$sha/$file" -o "$tmp"
+          if ! LC_ALL=C grep -aqF '[OutputJobFile]' "$tmp" || ! LC_ALL=C grep -aqE '^OutputType[0-9]+=' "$tmp"; then
+            echo "::error::Hydrolib returned an unexpected OutJob format"
+            exit 1
+          fi
+          install -m 0644 "$tmp" HydroJob.OutJob
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "Hydrolib: https://github.com/$repo/blob/$sha/$file" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Create or update the pull request
+        uses: peter-evans/create-pull-request@e5b5aa8e18f676760a46ca8f5678522165749f77 # v8.1.5
+        with:
+          base: develop
+          branch: automation/sync-hydrojob
+          add-paths: HydroJob.OutJob
+          commit-message: "Sync HydroJob.OutJob from Hydrolib ${{ steps.source.outputs.sha }}"
+          title: "Обновить HydroJob.OutJob из Hydrolib"
+          body: |
+            [Исходный OutJob в Hydrolib](https://github.com/hydronautics-team/Hydrolib/blob/${{ steps.source.outputs.sha }}/Templates/HydroJob.OutJob)
+
+            Перед слиянием проверьте на копии проекта
+            - [ ] Чертежи Draftsman и шаблон BOM открываются на другом ПК.
+            - [ ] Выбран нужный вариант сборки, файлы попадают в каталог текущего проекта.
+            - [ ] Пробный выпуск КД завершился успешно.
